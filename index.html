@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Expend YA - App Interactiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-orange: #ff6a00;
+        }
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-terminal { font-family: 'Courier New', Courier, monospace; }
+
+        /* Efectos visuales Cinematográficos */
+        .glass-panel {
+            background: rgba(20, 20, 25, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .glow-text-blue { text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue); }
+        .glow-text-orange { text-shadow: 0 0 15px var(--neon-orange), 0 0 30px var(--neon-orange); }
+        
+        /* Botón de calor pulsante */
+        .heat-button {
+            background: radial-gradient(circle, #ff3c00 0%, #7a1d00 100%);
+            box-shadow: 0 0 20px #ff6a00, inset 0 0 20px #ffea00;
+            animation: pulse-heat 2s infinite alternate;
+        }
+
+        @keyframes pulse-heat {
+            0% { box-shadow: 0 0 20px #ff6a00, inset 0 0 10px #ffea00; transform: scale(1); }
+            100% { box-shadow: 0 0 40px #ff3c00, inset 0 0 30px #ffea00; transform: scale(1.05); }
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: rgba(0, 243, 255, 0.5);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 1);
+            animation: scanline 3s linear infinite;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Animación de entrada suave para pantallas */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="relative h-screen w-screen flex flex-col">
+
+    <div class="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/20 via-[#050505] to-orange-900/20"></div>
+
+    <div class="scan-line" id="scanline"></div>
+
+    <div id="boot-screen" class="z-10 font-terminal w-full h-full p-6 flex flex-col justify-center text-sm text-[#00f3ff]">
+        <div id="terminal-text" class="space-y-2 opacity-80"></div>
+    </div>
+
+    <div id="home-screen" class="hidden z-10 w-full h-full flex flex-col p-6 fade-in">
+        <header class="flex justify-between items-center mb-8 mt-4">
+            <h1 class="text-3xl font-black italic tracking-tighter glow-text-blue text-white">Expend <span class="text-orange-500 glow-text-orange">YA</span></h1>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_#22c55e]"></div>
+                <span class="text-xs text-green-400 font-mono tracking-widest uppercase">En Línea</span>
+            </div>
+        </header>
+
+        <div class="glass-panel rounded-2xl p-5 mb-auto">
+            <p class="text-neutral-400 text-sm mb-1 uppercase tracking-wider">Ubicación detectada</p>
+            <p class="text-lg font-semibold text-white mb-4">Estación de Servicio - Paraná</p>
+            <div class="flex items-center gap-4 text-sm">
+                <div class="bg-blue-900/40 px-3 py-1 rounded text-blue-300 border border-blue-500/30">❄️ Temp: 8°C</div>
+                <div class="bg-orange-900/40 px-3 py-1 rounded text-orange-300 border border-orange-500/30">🔥 Horno listo</div>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center mb-16 mt-10">
+            <button onclick="showScreen('menu-screen')" class="heat-button w-48 h-48 rounded-full flex flex-col items-center justify-center border-4 border-black transition-transform active:scale-95">
+                <span class="text-4xl mb-2">🍔</span>
+                <span class="font-bold text-white text-xl uppercase tracking-widest">Ver Menú</span>
+                <span class="text-orange-200 text-xs mt-1">Caliente en 3 min</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="menu-screen" class="hidden z-10 w-full h-full flex flex-col fade-in">
+        <div class="p-6 pb-2 border-b border-white/10 bg-black/50 backdrop-blur-md sticky top-0">
+            <button onclick="showScreen('home-screen')" class="text-neutral-400 text-sm mb-4 flex items-center gap-2">
+                <span>←</span> Volver
+            </button>
+            <h2 class="text-2xl font-bold text-white">Menú Disponible</h2>
+            <p class="text-orange-400 text-sm">Seleccioná tu comida caliente</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-4 pb-20">
+            <div class="glass-panel p-4 rounded-xl flex items-center gap-4">
+                <div class="w-16 h-16 bg-neutral-800 rounded-lg flex items-center justify-center text-3xl">🥪</div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg text-white">Tostado Clásico</h3>
+                    <p class="text-xs text-neutral-400">Jamón y queso. Listo en 2 min.</p>
+                    <p class="text-orange-500 font-bold mt-1">$ 3.500</p>
+                </div>
+                <button onclick="comprarItem('Tostado Clásico')" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors">
+                    Pedir
+                </button>
+            </div>
+
+            <div class="glass-panel p-4 rounded-xl flex items-center gap-4">
+                <div class="w-16 h-16 bg-neutral-800 rounded-lg flex items-center justify-center text-3xl">🍔</div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg text-white">Doble Cheddar</h3>
+                    <p class="text-xs text-neutral-400">Hamburguesa completa. Listo en 3 min.</p>
+                    <p class="text-orange-500 font-bold mt-1">$ 4.800</p>
+                </div>
+                <button onclick="comprarItem('Doble Cheddar')" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors">
+                    Pedir
+                </button>
+            </div>
+
+            <div class="glass-panel p-4 rounded-xl flex items-center gap-4">
+                <div class="w-16 h-16 bg-neutral-800 rounded-lg flex items-center justify-center text-3xl">🍕</div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg text-white">Pizza Individual</h3>
+                    <p class="text-xs text-neutral-400">Muzzarella. Listo en 4 min.</p>
+                    <p class="text-orange-500 font-bold mt-1">$ 4.200</p>
+                </div>
+                <button onclick="comprarItem('Pizza Individual')" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors">
+                    Pedir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="processing-screen" class="hidden z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center fade-in">
+        
+        <div id="heating-state" class="flex flex-col items-center">
+            <div class="w-24 h-24 rounded-full border-4 border-orange-900 border-t-orange-500 animate-spin mb-6"></div>
+            <h2 class="text-2xl font-bold text-white mb-2">Preparando tu pedido</h2>
+            <p id="item-name-display" class="text-orange-400 font-semibold mb-4"></p>
+            <p class="text-neutral-400 text-sm">El horno está operando a 220°C.<br>Por favor, aguardá frente a la máquina.</p>
+        </div>
+
+        <div id="ready-state" class="hidden flex flex-col items-center w-full">
+            <div class="w-24 h-24 rounded-full bg-green-500/20 border-2 border-green-500 flex items-center justify-center text-4xl mb-6 shadow-[0_0_30px_rgba(34,197,94,0.4)]">
+                ✅
+            </div>
+            <h2 class="text-3xl font-bold text-white mb-2">¡Comida Lista!</h2>
+            <p class="text-green-400 mb-8">Por favor, retirá tu pedido por la compuerta inferior.</p>
+            
+            <button onclick="showScreen('home-screen')" class="w-full max-w-xs bg-neutral-800 border border-neutral-700 text-white py-4 rounded-xl font-bold active:bg-neutral-700">
+                Finalizar
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Secuencia de arranque del texto
+        const terminalText = [
+            "INICIANDO EXPEND YA...",
+            "CONECTANDO CON SERVIDOR CENTRAL...",
+            ">>> HANDSHAKE COMPLETADO.",
+            "[OK] BRAZO ROBÓTICO CALIBRADO.",
+            "[OK] SISTEMA TÉRMICO (220°C).",
+            "OBTENIENDO STOCK LOCAL...",
+            "SISTEMA LISTO."
+        ];
+
+        let lineIndex = 0;
+        function typeLine() {
+            if (lineIndex < terminalText.length) {
+                const p = document.createElement('p');
+                p.textContent = terminalText[lineIndex];
+                document.getElementById('terminal-text').appendChild(p);
+                lineIndex++;
+                setTimeout(typeLine, 250 + Math.random() * 150);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('scanline').classList.add('hidden');
+                    showScreen('home-screen');
+                }, 600);
+            }
+        }
+
+        // Iniciar al cargar
+        window.onload = () => setTimeout(typeLine, 400);
+
+        // Sistema de navegación entre pantallas
+        function showScreen(screenId) {
+            // Ocultar todas las pantallas
+            document.getElementById('boot-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('processing-screen').classList.add('hidden');
+            
+            // Restablecer estados de procesamiento si volvemos a la home
+            if(screenId === 'home-screen') {
+                document.getElementById('heating-state').classList.remove('hidden');
+                document.getElementById('ready-state').classList.add('hidden');
+            }
+
+            // Mostrar la pantalla solicitada
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // Lógica de simulación de compra
+        function comprarItem(itemName) {
+            // Mostrar pantalla de procesamiento
+            showScreen('processing-screen');
+            
+            // Actualizar el nombre del producto en la pantalla
+            document.getElementById('item-name-display').textContent = itemName;
+
+            // Simular tiempo de calentamiento (ej. 4 segundos)
+            setTimeout(() => {
+                document.getElementById('heating-state').classList.add('hidden');
+                document.getElementById('ready-state').classList.remove('hidden');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
